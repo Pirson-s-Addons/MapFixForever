@@ -60,17 +60,24 @@ end
 
 -- Las 3x3 teselas del suelo en su sitio respecto al jugador (centro del minimapa).
 -- Mundo: x crece al norte, y al oeste; la tesela es 32 - coordenada / TILE.
+local lastX, lastY, lastZone, lastFacing, lastRadius, lastWidth
 local function Place()
     local pos = C_Map.GetPlayerMapPosition(zone, "player")
     if not pos then return false end
+    -- Quieto no cambia nada: las teselas ya estan en su sitio
+    local px, py = pos:GetXY()
+    local facing = C_CVar.GetCVarBool("rotateMinimap") and GetPlayerFacing() or 0
+    local radius, width = C_Minimap.GetViewRadius(), under:GetWidth()
+    if px == lastX and py == lastY and zone == lastZone and facing == lastFacing
+        and radius == lastRadius and width == lastWidth then return true end
     local continent, world = C_Map.GetWorldPosFromMapPos(zone, pos)
     local ground = continent and GROUND[continent]
     if not ground then return false end
     local wx, wy = world:GetXY()
     local col, row = 32 - wy / TILE, 32 - wx / TILE
-    local scale = under:GetWidth() / 2 / C_Minimap.GetViewRadius()   -- pixeles por yarda
+    local scale = width / 2 / radius   -- pixeles por yarda
     local size = TILE * scale
-    local angle = C_CVar.GetCVarBool("rotateMinimap") and -(GetPlayerFacing() or 0) or 0
+    local angle = -facing
     local c, s = math.cos(angle), math.sin(angle)
     local i = 0
     for dy = -1, 1 do
@@ -94,6 +101,7 @@ local function Place()
             end
         end
     end
+    lastX, lastY, lastZone, lastFacing, lastRadius, lastWidth = px, py, zone, facing, radius, width
     return true
 end
 

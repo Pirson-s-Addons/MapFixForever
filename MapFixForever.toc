@@ -1,5 +1,5 @@
-## Interface: 16001
-## Version: 1.04
+## Interface: 16001, 16002
+## Version: 1.05
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\MapFixForever\img\logo_mff
 ## Title: |cffd597ffMap Fix Forever|r
